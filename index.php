@@ -1,3 +1,10 @@
+<?php
+// 1. Incluye el archivo de conexión
+include('includes/conexion.php');
+// 2. Llama a la función para establecer la conexión (el objeto de conexión se guarda en $con)
+conectar();
+// Nota: La función desconectar() debería llamarse al final del archivo si es necesario.
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,16 +20,59 @@
         <div class="menu">
             <h2>Ejercicios</h2>
             <ul>
-                <li><a href="act4.php">Punto 4: Número Aleatorio</a></li>
-                <li><a href="act5.php">Punto 5: Tipos de Variables</a></li>
-                <li><a href="act6.php">Punto 6: Variables String</a></li>
-                <li><a href="act7.php">Punto 7: Estructura Condicional (if)</a></li>
-                <li><a href="act8.php">Punto 8: Estructuras Repetitivas</a></li>
+               <?php
+                // Consulta la tabla 'menu'
+                // Seleccionamos 'nombre' (texto del link) y 'modulo' (parámetro de URL)
+                $sql = mysqli_query($con, "SELECT nombre, modulo FROM menu ORDER BY id ASC");
+                
+                if (mysqli_num_rows($sql) > 0) 
+                {
+                    // Recorremos cada fila de la tabla
+                    while ($r = mysqli_fetch_array($sql)) 
+                    {
+                        // Generamos el elemento de lista y el enlace
+                        // El link apunta a index.php?modulo=NOMBRE_DEL_MODULO
+                        echo '<li><a href="index.php?modulo=' . htmlspecialchars($r['modulo']) . '">' . htmlspecialchars($r['nombre']) . '</a></li>';
+                    }
+                } 
+                else 
+                {
+                    echo '<li>Error: No se encontraron ejercicios en la base de datos.</li>';
+                }
+                ?>
             </ul>
         </div>
+        <main>
+            <?php
+            // Lógica para cargar el contenido del ejercicio
+            if(!empty($_GET['modulo']))
+            {
+                // Incluye el archivo desde la carpeta 'modulos/' (ej. modulos/ejercicio4.php)
+                // Es crucial que esta carpeta y archivos existan.
+                $modulo = basename($_GET['modulo']); // Seguridad básica
+                $ruta_archivo = 'modulos/'.$modulo.'.php';
+
+                if (file_exists($ruta_archivo)) {
+                    include($ruta_archivo);
+                } else {
+                    echo "<h1>Módulo no encontrado: " . htmlspecialchars($modulo) . "</h1>";
+                }
+            }
+            else
+            {
+                echo "<h1>Bienvenido a la Guía de PHP.</h1>
+                      <p>Seleccione un ejercicio del menú para comenzar.</p>";
+            }
+            ?>
+        </main>
         <footer>
             <p>Paradigmas y Lenguajes de Programación III</p>
         </footer>
     </div>
 </body>
 </html>
+
+<?php
+// Opcional: Desconectar la base de datos al finalizar la página
+desconectar();
+?>
